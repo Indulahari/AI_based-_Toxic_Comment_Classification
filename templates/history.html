@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}My History - ToxicGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .page-header h1 {
+        font-size: 42px;
+        background: linear-gradient(135deg, #ffd700, #ff8c00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 16px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .stat-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 14px;
+    }
+
+    .history-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .history-filters {
+        padding: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .filter-btn {
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        background: rgba(255, 215, 0, 0.2);
+        border-color: #ffd700;
+        color: #ffd700;
+    }
+
+    .history-list {
+        display: grid;
+        gap: 20px;
+    }
+
+    .history-item {
+        padding: 30px;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .history-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .history-timestamp {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .history-categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .history-badge {
+        padding: 6px 15px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-safe {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4CAF50;
+        border: 1px solid rgba(76, 175, 80, 0.5);
+    }
+
+    .badge-toxic {
+        background: rgba(255, 107, 107, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(255, 107, 107, 0.5);
+    }
+
+    .history-text {
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        border-left: 4px solid #ffd700;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.6;
+        margin-top: 15px;
+        font-size: 14px;
+        max-height: 100px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .history-text.expanded {
+        max-height: none;
+    }
+
+    .expand-btn {
+        color: #ffd700;
+        cursor: pointer;
+        font-size: 12px;
+        margin-top: 10px;
+        display: inline-block;
+        text-decoration: underline;
+    }
+
+    .expand-btn:hover {
+        color: #ff8c00;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-state i {
+        font-size: 80px;
+        color: rgba(255, 255, 255, 0.2);
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        color: white;
+        margin-bottom: 10px;
+        font-size: 24px;
+    }
+
+    .empty-state p {
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .history-header {
+            flex-direction: column;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-history"></i> My Analysis History</h1>
+    <p>Track and review all your content predictions</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #4A90E2;">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Predictions</div>
+    </div>
+
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #ff6b6b;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-value">{{ stats.toxic }}</div>
+        <div class="stat-label">Toxic Content</div>
+    </div>
+
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #4CAF50;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value">{{ stats.safe }}</div>
+        <div class="stat-label">Safe Content</div>
+    </div>
+</div>
+
+<div class="history-container">
+    {% if history %}
+    <div class="history-list">
+        {% for item in history %}
+        <div class="history-item glass" data-categories="{{ item.categories|join(',') }}">
+            <div class="history-header">
+                <div class="history-categories">
+                    {% if 'non_toxic' in item.categories %}
+                        <span class="history-badge badge-safe">
+                            <i class="fas fa-check"></i> Safe
+                        </span>
+                    {% else %}
+                        {% for cat in item.categories %}
+                            <span class="history-badge badge-toxic">
+                                <i class="fas fa-exclamation"></i> {{ cat.replace('_', ' ').title() }}
+                            </span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="history-timestamp">
+                    <i class="fas fa-clock"></i>
+                    {{ item.timestamp }}
+                </div>
+            </div>
+            <div class="history-text" id="text-{{ loop.index }}">
+                "{{ item.text }}"
+            </div>
+            {% if item.text|length > 200 %}
+            <span class="expand-btn" onclick="toggleExpand({{ loop.index }})">
+                <span id="expand-text-{{ loop.index }}">Show more</span>
+            </span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-strong">
+        <i class="fas fa-inbox"></i>
+        <h3>No History Yet</h3>
+        <p>Start analyzing content to build your prediction history</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Analyze Content
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleExpand(index) {
+        const textEl = document.getElementById('text-' + index);
+        const expandText = document.getElementById('expand-text-' + index);
+        
+        textEl.classList.toggle('expanded');
+        
+        if (textEl.classList.contains('expanded')) {
+            expandText.textContent = 'Show less';
+        } else {
+            expandText.textContent = 'Show more';
+        }
+    }
+</script>
+{% endblock %}

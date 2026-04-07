@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Content - ToxicGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .welcome h1 {
+        font-size: 42px;
+        background: linear-gradient(135deg, #ffd700, #ff8c00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .welcome p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 18px;
+    }
+
+    .prediction-section {
+        max-width: 900px;
+        margin: 0 auto 40px;
+    }
+
+    .input-box {
+        padding: 40px;
+        margin-bottom: 30px;
+    }
+
+    .input-box h2 {
+        color: white;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    .textarea-wrapper {
+        position: relative;
+    }
+
+    .form-textarea {
+        width: 100%;
+        min-height: 200px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        color: white;
+        font-size: 16px;
+        font-family: 'Poppins', sans-serif;
+        resize: vertical;
+        transition: all 0.3s ease;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: #ffd700;
+        box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+    }
+
+    .form-textarea::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    .char-count {
+        position: absolute;
+        bottom: 15px;
+        right: 20px;
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 12px;
+    }
+
+    .analyze-btn {
+        width: 100%;
+        padding: 18px;
+        font-size: 18px;
+        margin-top: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .analyze-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .analyze-btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .results-section {
+        margin-top: 40px;
+    }
+
+    .result-summary {
+        padding: 30px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .result-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+
+    .result-title {
+        font-size: 28px;
+        color: white;
+        margin-bottom: 10px;
+    }
+
+    .detected-categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .category-badge {
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .recommendations {
+        display: grid;
+        gap: 30px;
+    }
+
+    .recommendation-card {
+        padding: 35px;
+        animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .rec-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .rec-icon {
+        font-size: 36px;
+    }
+
+    .rec-title {
+        font-size: 24px;
+        color: white;
+        font-weight: 600;
+    }
+
+    .rec-section {
+        margin-bottom: 25px;
+    }
+
+    .rec-section h4 {
+        color: #ffd700;
+        margin-bottom: 15px;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .tips-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .tips-list li {
+        padding: 12px 0 12px 30px;
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.6;
+        position: relative;
+    }
+
+    .tips-list li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: #4CAF50;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .resources-list {
+        display: grid;
+        gap: 15px;
+    }
+
+    .resource-item {
+        padding: 15px 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .resource-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        transform: translateX(5px);
+    }
+
+    .resource-item i {
+        color: #ffd700;
+        font-size: 20px;
+    }
+
+    .analyzed-text {
+        padding: 30px;
+        margin-top: 30px;
+    }
+
+    .analyzed-text h3 {
+        color: white;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .analyzed-text-content {
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.8;
+        font-style: italic;
+        border-left: 4px solid #ffd700;
+    }
+
+    @media (max-width: 768px) {
+        .input-box {
+            padding: 30px 20px;
+        }
+
+        .recommendation-card {
+            padding: 25px 20px;
+        }
+
+        .rec-title {
+            font-size: 20px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome">
+    <h1><i class="fas fa-shield-alt"></i> Content Analysis</h1>
+    <p>Analyze text for toxic content and get personalized safety recommendations</p>
+</div>
+
+<div class="prediction-section">
+    <div class="input-box glass-strong">
+        <h2><i class="fas fa-comment-dots"></i> Enter Text to Analyze</h2>
+        <form method="POST" action="{{ url_for('home') }}">
+            <div class="textarea-wrapper">
+                <textarea 
+                    name="comment" 
+                    class="form-textarea" 
+                    placeholder="Paste or type the text you want to analyze here..."
+                    required
+                    maxlength="5000"
+                    id="commentText"
+                >{{ user_input }}</textarea>
+                <span class="char-count" id="charCount">0 / 5000</span>
+            </div>
+            <button type="submit" class="btn btn-primary analyze-btn">
+                <i class="fas fa-search"></i> Analyze Content
+            </button>
+        </form>
+    </div>
+
+            {% if categories is defined or recommendations %}
+            <div class="results-section">
+                <div class="result-summary glass-strong">
+        {% if categories and 'non_toxic' not in categories %}
+            <div class="result-icon" style="color: #ff6b6b;">⚠️</div>
+            <h2 class="result-title">Toxic Content Detected</h2>
+            <p style="color: rgba(255, 255, 255, 0.6); margin-top: 10px;">
+                We found potentially harmful content. Please review our recommendations below.
+            </p>
+            <div class="detected-categories">
+                {% for cat in categories %}
+                    <span class="category-badge">{{ cat.replace('_', ' ').title() }}</span>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <div class="result-icon" style="color: #4CAF50;">✅</div>
+            <h2 class="result-title">Content Appears Safe</h2>
+            <p style="color: rgba(255, 255, 255, 0.6); margin-top: 10px;">
+                No toxic content detected. Keep promoting positive interactions!
+            </p>
+        {% endif %}
+                </div>
+
+        {% if user_input %}
+        <div class="analyzed-text glass">
+            <h3><i class="fas fa-quote-left"></i> Analyzed Text</h3>
+            <div class="analyzed-text-content">
+                {{ user_input }}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="recommendations">
+            {% for rec in recommendations %}
+            <div class="recommendation-card glass-strong">
+                <div class="rec-header">
+                    <span class="rec-icon" style="color: {{ rec.color }};">{{ rec.icon }}</span>
+                    <h3 class="rec-title">{{ rec.title }}</h3>
+                </div>
+
+                <div class="rec-section">
+                    <h4><i class="fas fa-lightbulb"></i> Recommended Actions</h4>
+                    <ul class="tips-list">
+                        {% for tip in rec.tips %}
+                            <li>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% if rec.resources %}
+                <div class="rec-section">
+                    <h4><i class="fas fa-hands-helping"></i> Support Resources</h4>
+                    <div class="resources-list">
+                        {% for resource in rec.resources %}
+                        <div class="resource-item">
+                            <i class="fas fa-external-link-alt"></i>
+                            <div>
+                                <strong>{{ resource.name }}</strong><br>
+                                <small>{{ resource.link }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Character counter
+    const textarea = document.getElementById('commentText');
+    const charCount = document.getElementById('charCount');
+
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count + ' / 5000';
+            
+            if (count > 4500) {
+                charCount.style.color = '#ff6b6b';
+            } else {
+                charCount.style.color = 'rgba(255, 255, 255, 0.4)';
+            }
+        });
+
+        // Initial count
+        charCount.textContent = textarea.value.length + ' / 5000';
+    }
+
+    // Smooth scroll to results
+    {% if categories is defined or recommendations %}
+    window.addEventListener('load', function() {
+        const results = document.querySelector('.results-section');
+        if (results) {
+            setTimeout(() => {
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+
+{% block title %}All Activity - ToxicGuard AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .page-header h1 {
+        font-size: 42px;
+        background: linear-gradient(135deg, #ffd700, #ff8c00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 16px;
+    }
+
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        padding: 25px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 13px;
+    }
+
+    .category-stats {
+        padding: 30px;
+        margin-bottom: 40px;
+    }
+
+    .category-stats h3 {
+        color: white;
+        margin-bottom: 25px;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .category-bars {
+        display: grid;
+        gap: 20px;
+    }
+
+    .category-bar {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .category-name {
+        min-width: 150px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .bar-container {
+        flex: 1;
+        height: 30px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ffd700, #ff8c00);
+        border-radius: 15px;
+        transition: width 1s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+    }
+
+    .bar-count {
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .activity-list {
+        display: grid;
+        gap: 20px;
+    }
+
+    .activity-item {
+        padding: 25px;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .activity-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #ffd700, #ff8c00);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1a1a2e;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .user-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .username {
+        color: white;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .timestamp {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 12px;
+    }
+
+    .activity-categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .activity-badge {
+        padding: 6px 15px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-safe {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4CAF50;
+        border: 1px solid rgba(76, 175, 80, 0.5);
+    }
+
+    .badge-toxic {
+        background: rgba(255, 107, 107, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(255, 107, 107, 0.5);
+    }
+
+    .activity-text {
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        border-left: 3px solid #ffd700;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 14px;
+        line-height: 1.6;
+        margin-top: 15px;
+        max-height: 80px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .activity-text.expanded {
+        max-height: none;
+    }
+
+    .expand-btn {
+        color: #ffd700;
+        cursor: pointer;
+        font-size: 12px;
+        margin-top: 8px;
+        display: inline-block;
+        text-decoration: underline;
+    }
+
+    .expand-btn:hover {
+        color: #ff8c00;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-state i {
+        font-size: 80px;
+        color: rgba(255, 255, 255, 0.2);
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        color: white;
+        margin-bottom: 10px;
+        font-size: 24px;
+    }
+
+    .empty-state p {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .category-name {
+            min-width: 120px;
+            font-size: 12px;
+        }
+
+        .activity-header {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-bar"></i> All Activity Dashboard</h1>
+    <p>Monitor content analysis across all users</p>
+</div>
+
+<div class="stats-overview">
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #4A90E2;">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Predictions</div>
+    </div>
+
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #ff6b6b;">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-value">{{ stats.toxic }}</div>
+        <div class="stat-label">Toxic Content</div>
+    </div>
+
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #4CAF50;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value">{{ stats.safe }}</div>
+        <div class="stat-label">Safe Content</div>
+    </div>
+
+    <div class="stat-card glass-strong">
+        <div class="stat-icon" style="color: #ffd700;">
+            <i class="fas fa-percentage"></i>
+        </div>
+        <div class="stat-value">{{ ((stats.safe / stats.total * 100) if stats.total > 0 else 0) | round(1) }}%</div>
+        <div class="stat-label">Safety Rate</div>
+    </div>
+</div>
+
+{% if stats.categories %}
+<div class="category-stats glass-strong">
+    <h3><i class="fas fa-tags"></i> Toxicity Breakdown</h3>
+    <div class="category-bars">
+        {% set max_count = stats.categories.values() | max %}
+        {% for category, count in stats.categories.items() %}
+        <div class="category-bar">
+            <div class="category-name">{{ category.replace('_', ' ').title() }}</div>
+            <div class="bar-container">
+                <div class="bar-fill" style="width: {{ (count / max_count * 100) if max_count > 0 else 0 }}%;">
+                    <span class="bar-count">{{ count }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="glass-strong" style="padding: 30px; margin-bottom: 20px;">
+    <h3 style="color: white; margin-bottom: 20px; font-size: 22px;">
+        <i class="fas fa-stream"></i> Recent Activity
+    </h3>
+    
+    {% if history %}
+    <div class="activity-list">
+        {% for item in history %}
+        <div class="activity-item glass">
+            <div class="activity-header">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        {{ item.user[0].upper() }}
+                    </div>
+                    <div class="user-details">
+                        <span class="username">{{ item.user }}</span>
+                        <span class="timestamp">
+                            <i class="fas fa-clock"></i> {{ item.timestamp }}
+                        </span>
+                    </div>
+                </div>
+                <div class="activity-categories">
+                    {% if 'non_toxic' in item.categories %}
+                        <span class="activity-badge badge-safe">
+                            <i class="fas fa-check"></i> Safe
+                        </span>
+                    {% else %}
+                        {% for cat in item.categories %}
+                            <span class="activity-badge badge-toxic">
+                                <i class="fas fa-exclamation"></i> {{ cat.replace('_', ' ').title() }}
+                            </span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="activity-text" id="text-{{ loop.index }}">
+                "{{ item.text }}"
+            </div>
+            {% if item.text|length > 150 %}
+            <span class="expand-btn" onclick="toggleExpand({{ loop.index }})">
+                <span id="expand-text-{{ loop.index }}">Show more</span>
+            </span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>No Activity Yet</h3>
+        <p>No predictions have been made yet</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleExpand(index) {
+        const textEl = document.getElementById('text-' + index);
+        const expandText = document.getElementById('expand-text-' + index);
+        
+        textEl.classList.toggle('expanded');
+        
+        if (textEl.classList.contains('expanded')) {
+            expandText.textContent = 'Show less';
+        } else {
+            expandText.textContent = 'Show more';
+        }
+    }
+
+    // Animate bars on load
+    window.addEventListener('load', function() {
+        const bars = document.querySelectorAll('.bar-fill');
+        bars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 100);
+        });
+    });
+</script>
+{% endblock %}
